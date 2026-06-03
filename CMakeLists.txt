@@ -25,4 +25,13 @@ endif()
 # Match the original solution's Unicode character set globally.
 add_compile_definitions(UNICODE _UNICODE)
 
+# Generate compile_commands.json for clangd / IDEs. Clangd is otherwise
+# blind to compile flags and reports spurious diagnostics.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 add_subdirectory(Tools)
+add_subdirectory(Plugin)
+
+# Tests build after the production code they exercise.
+enable_testing()
+add_subdirectory(PluginTest)

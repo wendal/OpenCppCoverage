@@ -49,5 +49,9 @@ Build/Tools
 Build/CPackConfig.cmake
 Build/OpenCppCoverage.sln
 Build/[Bb]uild  # future-proof against the Windows case-insensitive collision
+# Modernized CMake build directory. Distinct from Build/ (which holds
+# legacy deploy_dependencies.py etc.) to avoid the Windows
+# case-insensitive collision noted in SPIKE_REPORT.md.
+cmake-build/
 
 .clang-format
