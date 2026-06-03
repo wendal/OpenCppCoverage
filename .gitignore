@@ -29,4 +29,25 @@ VSPackage/OpenCppCoverage-x86
 CoverageData.pb.h
 CoverageData.pb.cc
 
+# CMake build outputs (used by the modernization; not committed).
+# Keep Build/Dependencies/ and Build/Installer/ out of this by leaving
+# their entries above. Pin by exact filenames so Build/Dependencies is
+# never swept.
+Build/ALL_BUILD.vcxproj
+Build/ALL_BUILD.vcxproj.filters
+Build/ZERO_CHECK.vcxproj
+Build/ZERO_CHECK.vcxproj.filters
+Build/CMakeCache.txt
+Build/CMakeCache.txt.tmp
+Build/CMakeFiles
+Build/CMakeScripts
+Build/cmake_install.cmake
+Build/CTestTestfile.cmake
+Build/_deps
+Build/_testing
+Build/Tools
+Build/CPackConfig.cmake
+Build/OpenCppCoverage.sln
+Build/[Bb]uild  # future-proof against the Windows case-insensitive collision
+
 .clang-format

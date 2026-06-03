@@ -20,8 +20,6 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/range/algorithm/count_if.hpp>
 
-#include <boost/log/trivial.hpp>
-
 #include "CppCoverage/CodeCoverageRunner.hpp"
 #include "CppCoverage/StartInfo.hpp"
 #include "Plugin/Exporter/CoverageData.hpp"
@@ -46,7 +44,7 @@
 #include "TestCoverageConsole/TestBasic.hpp"
 #include "TestCoverageConsole/TestThread.hpp"
 #include "TestCoverageConsole/SpecialLineInfo.hpp"
-#include "TestCoverageConsole/FileWithSpecialCharéàè.hpp"
+#include "TestCoverageConsole/FileWithSpecialCharï¿½ï¿½ï¿½.hpp"
 #include "TestCoverageConsole/TestDiff.hpp"
 
 #include "TestCoverageSharedLib/TestCoverageSharedLib.hpp"
@@ -56,7 +54,6 @@
 
 namespace cov = CppCoverage;
 namespace fs = std::filesystem;
-namespace logging = boost::log;
 
 namespace CppCoverageTest
 {
@@ -72,10 +69,10 @@ namespace CppCoverageTest
 		//---------------------------------------------------------------------
 		void SetUp() override
 		{
-			error_ = boost::make_shared<std::ostringstream>();
+			error_ = std::make_shared<std::ostringstream>();
 
 			Tools::EnableLogger(true);
-			Tools::SetLoggerMinSeverity(logging::trivial::error);
+			Tools::SetLoggerMinSeverity(Tools::LogLevel::Error);
 			Tools::InitLoggerOstream(error_);
 		}
 
@@ -166,7 +163,7 @@ namespace CppCoverageTest
 		}
 
 	private:
-		boost::shared_ptr<std::ostringstream> error_;		
+		std::shared_ptr<std::ostringstream> error_;
 	};
 
 	//-------------------------------------------------------------------------
