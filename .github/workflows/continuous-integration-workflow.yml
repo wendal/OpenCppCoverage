@@ -1,9 +1,30 @@
 name: Unit tests
+
+# This workflow runs two parallel tracks during the modernization:
+#
+#  1. Legacy .sln build + test exes (gating) — the canonical CI that
+#     protected the project before the modernization.
+#
+#  2. CMake build + ctest (non-blocking) — incrementally tracks the
+#     modernized build as modules migrate slice by slice (see
+#     DEV_SCHEDULE.md). Failures here are reported but do not fail
+#     the PR; the workflow uses `continue-on-error: true` on the
+#     CMake job.
+#
+# Once Slice 8 (legacy cleanup) lands, the legacy steps are removed
+# and the CMake job becomes the only test path.
+#
+# See MODERNIZATION_PLAN.md and DEV_SCHEDULE.md for the roadmap.
+
 on: [push, pull_request]
 
 jobs:
-  build:
-    name: Unit tests
+  # -------------------------------------------------------------------------
+  # Legacy .sln build — gating. Runs all 6 test exes against the MSBuild
+  # solution. Kept until Slice 8.
+  # -------------------------------------------------------------------------
+  legacy:
+    name: Legacy .sln build
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -35,3 +56,42 @@ jobs:
 
       - name: Run ToolsTest
         run: .\x64\Debug\ToolsTest.exe
+
+  # -------------------------------------------------------------------------
+  # Modernized CMake build — non-blocking during the migration. As each
+  # slice lands, the corresponding test target is added to CMake and
+  # ctest picks it up via gtest_discover_tests(). After Slice 8, this
+  # job becomes the only one (the legacy block above is deleted).
+  # -------------------------------------------------------------------------
+  cmake:
+    name: Modernized CMake build
+    runs-on: windows-latest
+    continue-on-error: true   # flip to false after Slice 8 (legacy cleanup)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v1.0.0
+
+      # FetchContent downloads spdlog + googletest at configure time.
+      # No third-party install step is needed for the migrated modules
+      # — that's the whole point of the modernization. Build time is
+      # dominated by the fetch (~10s) the first run; subsequent runs
+      # reuse the CMake cache.
+      - name: Configure
+        run: cmake -B cmake-build -S . -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build migrated targets
+        # Targets accumulated per slice. After Slice 1 this is just
+        # Tools + Plugin + PluginTest. Slice 4 will add CppCoverage
+        # and so on. Each slice updates this list.
+        run: cmake --build cmake-build --config Debug --target Tools Plugin PluginTest
+
+      - name: ctest
+        # Runs all gtest_discover_tests() targets in the migrated
+        # build. The two CI skips from the legacy job are not yet
+        # applicable here (PluginTest doesn't need them) but will
+        # carry over to the CMake job when the relevant test
+        # executables are migrated in Slice 6.
+        run: ctest --test-dir cmake-build -C Debug --output-on-failure
